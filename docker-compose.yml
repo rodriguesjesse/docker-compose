@@ -1,0 +1,78 @@
+services:
+  cloudflared:
+    container_name: cloudflared
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token # add token for Cloudflare tunnel here
+    restart: unless-stopped
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    ports:
+      - 8096:8096
+      - 8920:8920
+      - 7359:7359/udp
+      - 1901:1900/udp
+    volumes:
+      - /home/docker/docker/jellyfin:/config
+      - /mnt/NAS/shared/movies:/movies
+      - /mnt/NAS/shared/tv/tv
+    environment:
+      - PUID=1026 # uid from data source
+      - PGID=100 # gid from data source
+      - TZ=America/New_York
+    restart: unless-stopped  
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    ports:
+      - 12345:12345
+      - 12346:12346/udp
+    volumes:
+      - /home/docker/docker/qbittorrent:/config
+      - /mnt/NAS/downloads:/downloads
+    environment:
+      - PUID=1026 # uid from data source
+      - PGID=100 # gid from data source
+      - TZ=America/New_York
+      - WEBUI_PORT=12345
+      - TORRENTING_PORT=12346
+    restart: unless-stopped
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    ports:
+      - 9696:9696
+    volumes:
+      - /home/docker/docker/prowlarr:/config
+    environment:
+      - TZ=America/New_York
+    restart: unless-stopped
+  sonarr:
+    container_name: sonarr
+    image: lscr.io/linuxserver/sonarr:latest
+    ports:
+      - 8989:8989
+    volumes:
+      - /home/docker/docker/sonarr:/config
+      - /mnt/NAS/downloads:/downloads
+      - /mnt/NAS/shared/tv:/tv
+    environment:
+      - PUID=1026 # uid from data source
+      - PGID=100 # gid from data source
+      - TZ=America/New_York
+    restart: unless-stopped
+  radarr:
+    container_name: radarr
+    image: lscr.io/linuxserver/radarr:latest
+    ports:
+      - 7878:7878
+    volumes:
+      - /home/docker/docker/radarr:/config
+      - /mnt/NAS/downloads:/downloads
+      - /mnt/NAS/shared/movies:/movies    
+    environment:
+      - PUID=1026 # uid from data source
+      - PGID=100 # gid from data source
+      - TZ=America/New_York
+    restart: unless-stopped
+
